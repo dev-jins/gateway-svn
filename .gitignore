@@ -55,3 +55,6 @@ vitest.config.*.timestamp*
 
 # local env overrides
 .env*.local
+
+# env (bun loads .env automatically)
+.env

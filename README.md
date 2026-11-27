@@ -5,11 +5,38 @@ Backend gateway for the Front-end Platform games — a [Hono](https://hono.dev) 
 Architecture docs live in the front-end-platform repo: `docs/multi-provider-gateway.html`,
 `docs/crash-architecture.html`, `docs/Test Game Front API.md`.
 
+Needs `../front-end-platform` checked out next to this repo: the canonical protocol (`@fep/protocol`) and the
+Provider A mapper (`@fep/mapper-provider-a`) are imported from it, not copied.
+
 ## Getting started
 
 ```sh
-bun install       # also installs the husky git hooks
-bun run dev       # hot reload, http://localhost:3000
+bun install            # also installs the husky git hooks
+cp .env.example .env   # set PROVIDER_A_API_URL
+bun run dev            # hot reload, http://localhost:3000
+```
+
+## API
+
+| Method | Path                       | For            | What                                                     |
+| ------ | -------------------------- | -------------- | -------------------------------------------------------- |
+| POST   | `/v1/launch`               | lobby          | `{ gameId, sessionKey, demo? }` → `{ launchToken, url }` |
+| POST   | `/v1/sessions`             | crash client   | Bearer launch token → canonical crash init               |
+| POST   | `/v1/play`                 | crash client   | bet / cancelBet / cashout, deduplicated by `requestId`   |
+| GET    | `/v1/stream`               | crash client   | SSE event stream, starts with a `snapshot`               |
+| ANY    | `/api/v1/game/{token}/...` | slot client    | Game API passthrough, token swapped for the sessionKey   |
+| GET    | `/health`                  | ops            | Liveness                                                 |
+
+Games: `prov-a:crashone`, `prov-a:gameone` (`src/config/games.ts`).
+
+### Pointing the games at the gateway
+
+- **crashone:** set `VITE_GATEWAY_URL` to the gateway; open the URL `/v1/launch` returns (`?launchToken=…`).
+- **gameone:** set `VITE_API_URL` to the gateway; open the URL `/v1/launch` returns (`?sessionKey=<launch token>`).
+
+```sh
+curl -X POST localhost:3000/v1/launch -H 'Content-Type: application/json' \
+  -d '{"gameId":"prov-a:crashone","sessionKey":"crash-demo","demo":true}'
 ```
 
 ## Scripts

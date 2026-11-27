@@ -9,7 +9,8 @@
         "format:check": "biome check"
     },
     "dependencies": {
-        "hono": "^4.13.16"
+        "hono": "^4.13.16",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@biomejs/biome": "2.5.11",
