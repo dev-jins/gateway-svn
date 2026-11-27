@@ -12,9 +12,13 @@ Provider A mapper (`@fep/mapper-provider-a`) are imported from it, not copied.
 
 ```sh
 bun install            # also installs the husky git hooks
-cp .env.example .env   # set PROVIDER_A_API_URL
+cp .env.example .env   # PROVIDER_A_API_URL defaults to the 7Jins Postman mock
 bun run dev            # hot reload, http://localhost:3000
 ```
+
+The mock answers for sessionKeys `crash-demo` and `slot-demo`. Crash live events come from the Mercure stub the
+mock points at (`localhost:4311`): run `bun run mock:mercure` in front-end-platform. Requests to try: the
+**Gateway SVN** collection in the FreedX Postman workspace.
 
 ## API
 
